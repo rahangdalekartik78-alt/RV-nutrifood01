@@ -1,0 +1,179 @@
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowRight } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import BottleVisual from './BottleVisual';
+import heroLeaves from '../assets/hero-leaves.jpg';
+
+gsap.registerPlugin(ScrollTrigger);
+
+export default function HeroSection({ onDiscover, onExploreIngredients }) {
+  const sectionRef = useRef(null);
+  const leavesRef = useRef(null);
+  const copyRef = useRef(null);
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const ctx = gsap.context(() => {
+      const entrance = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+      entrance.from(leavesRef.current, {
+        opacity: 0,
+        scale: 1.12,
+        duration: 1.4,
+      });
+      entrance.from(
+        '.hero-stagger',
+        {
+          y: 22,
+          opacity: 0,
+          duration: 0.9,
+          stagger: 0.11,
+          clearProps: 'transform,opacity',
+        },
+        0.15
+      );
+
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 768px)', () => {
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.2,
+          },
+        });
+
+        tl.to(
+          leavesRef.current,
+          {
+            scale: 1.08,
+            y: 48,
+            ease: 'none',
+          },
+          0
+        )
+          .to(
+            copyRef.current,
+            {
+              y: -45,
+              opacity: 0.35,
+              ease: 'none',
+            },
+            0
+          )
+          .to(
+            '.hero-bottle-wrap',
+            {
+              y: -24,
+              ease: 'none',
+            },
+            0
+          );
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section
+      id="hero"
+      ref={sectionRef}
+      className="relative min-h-[100svh] w-full flex flex-col justify-center overflow-hidden bg-[#F7F6F0] pt-28 sm:pt-32 lg:pt-36 pb-16 lg:pb-20"
+    >
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(circle at 68% 46%, rgba(185, 154, 84, 0.12) 0%, rgba(243, 240, 231, 0.55) 38%, rgba(247, 246, 240, 1) 74%)',
+        }}
+      />
+
+      <div ref={leavesRef} className="absolute inset-0 pointer-events-none overflow-hidden">
+        <img
+          src={heroLeaves}
+          alt=""
+          aria-hidden="true"
+          className="w-full h-full object-cover mix-blend-multiply opacity-75 scale-105"
+        />
+      </div>
+
+      <div className="relative z-10 max-w-[1280px] w-full mx-auto px-5 sm:px-8 md:px-10 lg:px-14 grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-8">
+        <div
+          ref={copyRef}
+          className="lg:col-span-6 xl:col-span-7 text-center lg:text-left order-2 lg:order-1"
+        >
+          <p className="hero-stagger mb-6 text-[11px] font-medium uppercase tracking-[0.2em] text-[#123D27]">
+            RV NUTRIFOODS · SKIN RADIANCE COLLAGEN
+          </p>
+
+          <h1 className="hero-stagger font-display text-[clamp(2.5rem,5.5vw,4.5rem)] leading-[1.02] tracking-[-0.045em] text-[#123D27] font-semibold">
+            Nature, Thoughtfully
+            <br />
+            <span className="text-[#78966B]">
+              Considered.
+            </span>
+          </h1>
+
+          <p className="hero-stagger mt-6 sm:mt-7 text-base sm:text-lg text-[#292D28]/78 max-w-[490px] mx-auto lg:mx-0 leading-relaxed font-light">
+            Orange-flavoured marine collagen powder with Vitamin C, Hyaluronic Acid, and Biotin.
+          </p>
+
+          <div className="hero-stagger mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+            <button
+              type="button"
+              onClick={onDiscover}
+              className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-[#123D27] text-[#F7F6F0] text-[12px] uppercase tracking-[0.12em] font-medium hover:bg-[#0B2F1D] transition-all duration-300 shadow-[0_14px_34px_rgba(18,61,39,0.22)] hover:shadow-[0_18px_42px_rgba(18,61,39,0.3)] cursor-pointer"
+            >
+              View Product
+              <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </button>
+
+            <button
+              type="button"
+              onClick={onExploreIngredients}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full border border-[#123D27]/28 text-[#123D27] text-[12px] uppercase tracking-[0.12em] font-medium hover:bg-[#123D27]/6 transition-all duration-300 cursor-pointer"
+            >
+              Explore Botanical Profiles
+            </button>
+          </div>
+
+        </div>
+
+        <div className="lg:col-span-6 xl:col-span-5 flex flex-col items-center justify-center order-1 lg:order-2 relative py-4 lg:py-0">
+          <div className="hero-bottle-wrap relative flex flex-col items-center will-change-transform">
+            <motion.div
+              initial={reduceMotion ? false : { scale: 0.86, y: 24, opacity: 0 }}
+              animate={{ scale: 1, y: 0, opacity: 1 }}
+              transition={{
+                duration: reduceMotion ? 0 : 1.1,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+            >
+              <motion.div
+                initial={false}
+                animate={reduceMotion ? undefined : { y: [0, -5, 0] }}
+                transition={{
+                  duration: 5,
+                  delay: 1.1,
+                  repeat: Infinity,
+                  ease: 'easeInOut',
+                }}
+              >
+                <BottleVisual size="lg" className="!w-[195px] sm:!w-[235px] lg:!w-[275px]" />
+              </motion.div>
+            </motion.div>
+
+            <div className="bottle-ground-shadow w-[68%] h-7 -mt-3 rounded-full" />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,4 @@
+create table if not exists users(id serial primary key,name text not null,email text unique not null,hash text not null,role text not null default 'user');
+create table if not exists products(id text primary key,name text not null,price int not null,stock int not null);
+create table if not exists offers(code text primary key,percent int not null check(percent between 1 and 90),active boolean not null default true,expires date);
+create table if not exists orders(id serial primary key,user_id int references users,items jsonb not null,address text not null,offer text,discount int not null default 0,total int not null,status text not null default 'created',refunded int not null default 0,rzp_order text unique,rzp_payment text,demo boolean not null default false,created_at timestamptz not null default now());
